@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modern Shed 3D model</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+html,body{margin:0;height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#1d2433;background:#fff}
+body{display:flex;flex-direction:column}
+header{padding:8px 14px;border-bottom:3px solid #6b6b6b;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:19px} .sub{font-size:12.5px;color:#5a6270}
+main{flex:1;display:flex;min-height:0;position:relative}
+model-viewer{flex:1;min-width:0;min-height:0;height:100%;background:linear-gradient(#fff,#eef0f2)}
+aside{width:215px;overflow:auto;border-left:1px solid #ccc;padding:8px 10px;font-size:13px}
+aside h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#5a6270;margin:8px 0 4px}
+label{display:flex;gap:7px;align-items:center;padding:3px 0;cursor:pointer}
+button{font:600 12.5px "Segoe UI",system-ui,sans-serif;padding:6px 9px;border:2px solid #1f4e5f;background:#fff;color:#1f4e5f;border-radius:6px;cursor:pointer;margin:0 4px 4px 0}
+#ar{position:absolute;left:14px;bottom:14px;background:#1f4e5f;color:#fff;border:0;padding:11px 16px;font-size:15px}
+@media(max-width:640px){main{flex-direction:column}aside{width:auto;height:34%;border-left:0;border-top:1px solid #ccc;columns:2}}
+</style></head><body>
+<header><h1>Modern Shed 20 x 12 ft</h1><span class="sub">Turn with one finger, zoom with two. Switch layers on the right. Tap AR to place it at real size.</span></header>
+<main>
+<model-viewer id="mv" src="modern-shed.glb" ios-src="modern-shed.usdz" alt="3D model of the modern shed, 20 by 12 feet, mono slope metal roof"
+  camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.1" camera-orbit="35deg 72deg auto" max-camera-orbit="auto 100deg auto"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
+  <button slot="ar-button" id="ar">View in your space (AR)</button>
+</model-viewer>
+<aside id="panel"><button data-p="all">Everything</button><button data-p="inside">See inside</button><button data-p="frame">Framing only</button><h2>Layers</h2><div id="layers"></div></aside>
+</main>
+<script>
+var LAYERS=[
+ ["Metal roof",["Roof cover","Roof clips","Roof trim","Roof underlayment"]],
+ ["Roof deck and tape",["Roof sheathing A","Roof sheathing B","ZIP tape"]],
+ ["Wind boards, fascia, soffit",["Fascia and fly rafters","Wind box"]],
+ ["Siding and skirt",["Siding","Siding b","Skirt"]],
+ ["Furring and insect screen",["Furring","Insect screen"]],
+ ["Wall sheathing",["Wall sheathing A","Wall sheathing B"]],
+ ["Windows, doors, vents",["Windows","Glass","Doors","Hardware","Flashing","Vents"]],
+ ["Exterior trim and gutter",["Trim","Gutter"]],
+ ["Lights and electrical",["Lights","Bulbs","Conduit","Electrical"]],
+ ["Inside boards and trim",["Interior boards","Interior boards b","Interior trim"]],
+ ["Roof frame",["Roof frame"]],
+ ["Wall framing",["Front wall","Rear wall","Left wall","Right wall"]],
+ ["Floor frame and subfloor",["Floor frame","Girders","Subfloor"]],
+ ["Piles and entry steps",["Screw piles and anchors","Entry blocks","Entry treads"]],
+ ["Gravel",["Gravel"]]];
+var mv=document.getElementById("mv"),box=document.getElementById("layers"),mats={},orig={},state={};
+LAYERS.forEach(function(L,i){state[i]=true;var l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=true;c.dataset.i=i;
+ c.onchange=function(){set(i,c.checked)};l.appendChild(c);l.appendChild(document.createTextNode(L[0]));box.appendChild(l)});
+function set(i,on){state[i]=on;LAYERS[i][1].forEach(function(n){var m=mats["shed "+n];if(!m)return;
+ if(on){m.setAlphaMode(orig[n].mode);m.pbrMetallicRoughness.setBaseColorFactor(orig[n].col)}
+ else{m.setAlphaMode("BLEND");var c=orig[n].col.slice();c[3]=0;m.pbrMetallicRoughness.setBaseColorFactor(c)}})}
+function preset(p){var keep={all:LAYERS.map(function(_,i){return i}),frame:[10,11,12,13],inside:[2,6,9,10,11,12,13]}[p];
+ LAYERS.forEach(function(_,i){set(i,keep.indexOf(i)>=0)});[].forEach.call(box.querySelectorAll("input"),function(c){c.checked=state[c.dataset.i]})}
+[].forEach.call(document.querySelectorAll("button[data-p]"),function(b){b.onclick=function(){preset(b.dataset.p)}});
+mv.addEventListener("load",function(){mv.model.materials.forEach(function(m){mats[m.name]=m;var n=m.name.replace(/^shed /,"");orig[n]={mode:m.alphaMode,col:m.pbrMetallicRoughness.baseColorFactor.slice()}})});
+</script></body></html>

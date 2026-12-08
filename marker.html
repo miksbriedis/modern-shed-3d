@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Modern Shed marker AR</title>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+body{margin:0;overflow:hidden;font-family:system-ui,"Segoe UI",sans-serif}
+.ui{position:fixed;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
+#top{top:0}#bottom{bottom:0}
+#msg{background:rgba(255,255,255,.92);color:#1d2433;font-size:14px;padding:8px 12px;border-radius:6px;text-align:center}
+button,.ui a{font:600 15px system-ui,"Segoe UI",sans-serif;padding:10px 13px;border:0;border-radius:6px;background:#1f4e5f;color:#fff;text-decoration:none}
+</style></head><body>
+<div class="ui" id="top"><div id="msg">Allow the camera, then point it at the printed marker.</div><a href="marker.pdf">Print the marker</a><a href="./">Back to 3D</a></div>
+<div class="ui" id="bottom"><button data-s="0.8">Smaller</button><button data-s="1.25">Bigger</button><button data-r="30">Turn</button><button data-p="all">Everything</button><button data-p="inside">See inside</button><button data-p="frame">Framing</button></div>
+<a-scene embedded vr-mode-ui="enabled: false" renderer="colorManagement: true; antialias: true; alpha: true" arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; patternRatio: 0.5">
+  <a-assets timeout="60000"><a-asset-item id="shed" src="modern-shed.glb?v=3"></a-asset-item></a-assets>
+  <a-marker id="mk" type="pattern" url="shed.patt" smooth="true" smoothCount="6" smoothTolerance="0.01" smoothThreshold="4">
+    <a-entity id="model" gltf-model="#shed" scale="0.13 0.13 0.13" position="0 0.07 0"></a-entity>
+  </a-marker>
+  <a-entity light="type: ambient; intensity: 0.75"></a-entity>
+  <a-entity light="type: directional; intensity: 0.7" position="1 2 1.5"></a-entity>
+  <a-entity camera></a-entity>
+</a-scene>
+<script>
+var q=new URLSearchParams(location.search);
+if(q.get("test")){document.querySelector("a-scene").setAttribute("arjs","sourceType: image; sourceUrl: _test.jpg; debugUIEnabled: false; patternRatio: 0.5")}
+var model=document.getElementById("model"),mk=document.getElementById("mk"),msg=document.getElementById("msg"),scale=0.13,turn=0;
+mk.addEventListener("markerFound",function(){msg.textContent="Marker found. Keep the whole black square in view."});
+mk.addEventListener("markerLost",function(){msg.textContent="Marker lost. Point the camera at the black square."});
+model.addEventListener("model-loaded",function(){layers("all");msg.textContent="Model ready. Point the camera at the printed marker."});
+var STRUCT=["Roof frame","Front wall","Rear wall","Left wall","Right wall","Floor frame","Girders","Subfloor","Screw piles and anchors","Entry blocks","Entry treads"];
+var INSIDE=STRUCT.concat(["Fascia and fly rafters","Wind box","Windows","Glass","Doors","Hardware","Flashing","Vents","Interior boards","Interior trim"]);
+var UNDER=["Roof sheathing A","Roof sheathing B","Roof underlayment","ZIP tape","Roof clips","Wall sheathing A","Wall sheathing B"];  // covered layers flicker at small scale
+function layers(p){var mesh=model.getObject3D("mesh");if(!mesh)return;mesh.traverse(function(o){if(!o.isMesh)return;
+ var n=o.material.name.replace(/^shed /,"").replace(/ (line|b)$/,"");o.visible=p==="all"?UNDER.indexOf(n)<0:(p==="frame"?STRUCT:INSIDE).indexOf(n)>=0})}
+[].forEach.call(document.querySelectorAll("button"),function(b){b.onclick=function(){
+ if(b.dataset.s){scale*=+b.dataset.s;model.setAttribute("scale",scale+" "+scale+" "+scale)}
+ if(b.dataset.r){turn+=+b.dataset.r;model.setAttribute("rotation","0 "+turn+" 0")}
+ if(b.dataset.p)layers(b.dataset.p)}});
+</script></body></html>

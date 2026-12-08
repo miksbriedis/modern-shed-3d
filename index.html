@@ -18,8 +18,8 @@ button{font:600 12.5px "Segoe UI",system-ui,sans-serif;padding:6px 9px;border:2p
 </style></head><body>
 <header><h1>Modern Shed 20 x 12 ft</h1><span class="sub">Turn with one finger, zoom with two. Switch layers on the right. Tap AR to place it at real size.</span></header>
 <main>
-<model-viewer id="mv" src="modern-shed.glb" ios-src="modern-shed.usdz" alt="3D model of the modern shed, 20 by 12 feet, mono slope metal roof"
-  camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.1" camera-orbit="35deg 72deg auto" max-camera-orbit="auto 100deg auto"
+<model-viewer id="mv" src="modern-shed.glb?v=3" ios-src="modern-shed.usdz?v=3" alt="3D model of the modern shed, 20 by 12 feet, mono slope metal roof"
+  camera-controls touch-action="pan-y" shadow-intensity="1.2" tone-mapping="neutral" exposure="0.9" camera-orbit="35deg 72deg auto" max-camera-orbit="auto 100deg auto"
   ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
   <button slot="ar-button" id="ar">View in your space (AR)</button>
 </model-viewer>
@@ -45,9 +45,9 @@ var LAYERS=[
 var mv=document.getElementById("mv"),box=document.getElementById("layers"),mats={},orig={},state={};
 LAYERS.forEach(function(L,i){state[i]=true;var l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=true;c.dataset.i=i;
  c.onchange=function(){set(i,c.checked)};l.appendChild(c);l.appendChild(document.createTextNode(L[0]));box.appendChild(l)});
-function set(i,on){state[i]=on;LAYERS[i][1].forEach(function(n){var m=mats["shed "+n];if(!m)return;
+function set(i,on){state[i]=on;LAYERS[i][1].forEach(function(base){[base,base+" line"].forEach(function(n){var m=mats["shed "+n];if(!m)return;
  if(on){m.setAlphaMode(orig[n].mode);m.pbrMetallicRoughness.setBaseColorFactor(orig[n].col)}
- else{m.setAlphaMode("BLEND");var c=orig[n].col.slice();c[3]=0;m.pbrMetallicRoughness.setBaseColorFactor(c)}})}
+ else{var c=orig[n].col.slice();c[3]=0;m.setAlphaMode("MASK");m.setAlphaCutoff(0.5);m.pbrMetallicRoughness.setBaseColorFactor(c)}})})}
 function preset(p){var keep={all:LAYERS.map(function(_,i){return i}),frame:[10,11,12,13],inside:[2,6,9,10,11,12,13]}[p];
  LAYERS.forEach(function(_,i){set(i,keep.indexOf(i)>=0)});[].forEach.call(box.querySelectorAll("input"),function(c){c.checked=state[c.dataset.i]})}
 [].forEach.call(document.querySelectorAll("button[data-p]"),function(b){b.onclick=function(){preset(b.dataset.p)}});
